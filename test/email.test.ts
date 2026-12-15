@@ -137,3 +137,22 @@ describe("delivery fallbacks", () => {
     expect(m.forward).not.toHaveBeenCalled();
   });
 });
+
+describe("From header vs envelope sender", () => {
+  const envelope = "0101-abc@bounce.notify.shop.com";
+  const headers = { from: '"Shop <no@reply>" <NoReply@notify.shop.com>' };
+
+  it("blocks on the From address, which is what the mail client shows", async () => {
+    await addBlock(env.DB, "noreply@notify.shop.com", "test", "admin");
+    const m = await run({ from: envelope, to: "n@vmd1.dev", headers });
+    expect(m.setReject).toHaveBeenCalled();
+    expect(m.forward).not.toHaveBeenCalled();
+  });
+
+  it("logs both addresses and unsubscribes the From address", async () => {
+    const m = await run({ from: envelope, to: "n@vmd1.dev", headers });
+    const h = m.forward.mock.calls[0]![1] as unknown as Headers;
+    expect(h.get("list-unsubscribe")).toContain("sender=noreply%40notify.shop.com&");
+    expect((await listLogs(env.DB))[0]).toMatchObject({ sender: envelope, from: "noreply@notify.shop.com" });
+  });
+});

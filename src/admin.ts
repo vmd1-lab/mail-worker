@@ -106,10 +106,10 @@ async function renderPage(path: string, url: URL, env: Env, base: string, s: Ses
           const o = OUTCOME[l.outcome] ?? { label: l.outcome, cls: "warn" as const };
           const detail = l.reason ? `<div class="muted small">${h(l.reason)}</div>` : l.targets.length ? `<div class="muted small">to ${h(l.targets.join(", "))}</div>` : "";
           return `<tr class="${o.cls}"><td class="nowrap muted small">${h(fmtTime(l.at))}</td>
-<td><div class="route"><i></i><span>${h(l.sender)}</span><span class="to">${h(l.recipient)}</span><i></i></div></td>
+<td><div class="route"><i></i><span>${h(l.from ?? l.sender)}</span><span class="to">${h(l.recipient)}</span><i></i></div></td>
 <td class="subj">${h(l.subject) || '<span class="muted">(no subject)</span>'}${l.rule ? `<div class="muted small">rule: ${h(l.rule)}</div>` : ""}</td>
 <td><span class="chip ${o.cls}">${o.label}</span>${detail}</td>
-<td>${l.outcome !== "rejected" ? btn("blocklist/add", { target: l.sender, reason: "Blocked from activity" }, "Block sender", "ghost danger") : ""}</td></tr>`;
+<td>${l.outcome !== "rejected" ? btn("blocklist/add", { target: l.from ?? l.sender, reason: "Blocked from activity" }, "Block sender", "ghost danger") : ""}</td></tr>`;
         })
         .join("");
       return {

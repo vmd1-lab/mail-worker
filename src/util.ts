@@ -38,3 +38,14 @@ export function domainOf(address: string): string {
   const at = address.lastIndexOf("@");
   return at === -1 ? "" : address.slice(at + 1).toLowerCase();
 }
+
+/**
+ * The address in the From header, which is what mail clients show. It often differs from the
+ * envelope sender (`message.from`), which for bulk mail is a one-off bounce address.
+ */
+export function headerFrom(headers?: Headers): string {
+  // Drop quoted display names first so `"a@b.com" <c@d.com>` yields c@d.com.
+  const raw = (headers?.get("from") ?? "").replace(/"(?:\\.|[^"\\])*"/g, " ");
+  const addr = (raw.match(/<([^<>]*)>/)?.[1] ?? raw.split(",")[0] ?? "").trim().toLowerCase();
+  return /^[^\s@<>]+@[^\s@<>]+$/.test(addr) ? addr : "";
+}

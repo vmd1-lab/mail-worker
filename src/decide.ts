@@ -2,7 +2,7 @@ import { isBlocked } from "./blocklist";
 import { parsePlus, senderAllowed } from "./plus";
 import { evaluateRules } from "./rules";
 import type { Config, Env, Rule } from "./types";
-import { withTimeout } from "./util";
+import { headerFrom, withTimeout } from "./util";
 
 export interface Ctx {
   sender: string;
@@ -80,7 +80,9 @@ export async function decide(env: Env, cfg: Config, ctx: Ctx): Promise<Decision>
   // 2. Blocklist
   if (env.DB) {
     try {
-      const hit = await isBlocked(env.DB, sender);
+      // Block on either address: Gmail only shows From, the envelope is what SMTP used.
+      const from = headerFrom(ctx.headers);
+      const hit = (await isBlocked(env.DB, sender)) ?? (from && from !== sender ? await isBlocked(env.DB, from) : null);
       if (hit) return reject("Sender blocked.", `blocklist: ${hit}`);
       if (await withTimeout(env.DB.get(`kill:${recipient}`))) return reject("Alias disabled.", "alias killed in admin");
     } catch (e) {

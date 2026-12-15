@@ -45,7 +45,7 @@ export async function handleApi(request: Request, env: Env, path: string): Promi
         listLogs(env.DB, 1000).catch(() => []),
       ]);
       const delivered = (o: string) => o === "forwarded" || o === "fallback";
-      const mine = sender ? entries.filter((l) => l.sender === sender) : [];
+      const mine = sender ? entries.filter((l) => l.sender === sender || l.from === sender) : [];
       const plus = recipient ? parsePlus(recipient) : null;
       const toAlias = recipient ? entries.filter((l) => l.recipient === recipient) : [];
       return json(request, {

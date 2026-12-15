@@ -57,7 +57,10 @@ export type Outcome = "forwarded" | "rejected" | "failed" | "fallback";
 
 export interface LogEntry {
   at: string;
+  /** Envelope sender. */
   sender: string;
+  /** From header address, when it differs from the envelope sender. */
+  from?: string;
   recipient: string;
   subject: string;
   outcome: Outcome;

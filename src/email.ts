@@ -3,7 +3,7 @@ import { decide, type Decision } from "./decide";
 import { loadConfig } from "./store";
 import { makeToken } from "./token";
 import type { Env, LogEntry, Outcome } from "./types";
-import { GLOBAL_TIMEOUT, withTimeout } from "./util";
+import { GLOBAL_TIMEOUT, headerFrom, withTimeout } from "./util";
 
 const MAX_STORE_BYTES = 10 * 1024 * 1024;
 
@@ -37,11 +37,14 @@ export async function handleEmail(message: ForwardableEmailMessage, env: Env, ct
     return;
   }
 
+  // What the mail client shows; used for unsubscribe, blocking and stats.
+  const from = headerFrom(message.headers) || sender;
+
   const rawEmail = await readRaw(message);
 
   const log = (outcome: Outcome, d: Partial<Decision>, targets: string[], reason?: string) => {
     if (!env.DB) return;
-    const entry: LogEntry = { at: new Date().toISOString(), sender, recipient, subject, outcome, rule: d.rule, targets, reason };
+    const entry: LogEntry = { at: new Date().toISOString(), sender, from: from !== sender ? from : undefined, recipient, subject, outcome, rule: d.rule, targets, reason };
     ctx.waitUntil(writeLog(env.DB, entry).catch((e) => console.error("log write failed:", (e as Error).message)));
   };
 
@@ -106,8 +109,8 @@ export async function handleEmail(message: ForwardableEmailMessage, env: Env, ct
   // ---- Headers (best effort) ----
   const headers = new Headers(message.headers);
   try {
-    const token = await makeToken(env.ADMIN_SECRET, "unsub", sender);
-    const unsubUrl = `${env.WORKER_URL}/unsub?sender=${encodeURIComponent(sender)}&token=${token}`;
+    const token = await makeToken(env.ADMIN_SECRET, "unsub", from);
+    const unsubUrl = `${env.WORKER_URL}/unsub?sender=${encodeURIComponent(from)}&token=${token}`;
     const replyTo = headers.get("reply-to");
     if (replyTo) {
       const seen = new Set<string>();

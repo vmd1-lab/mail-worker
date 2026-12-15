@@ -188,6 +188,13 @@ describe("userscript api", () => {
     expect(none.senderStats).toBeNull();
     expect(none.aliasStats).toBeNull();
   });
+  it("counts sender history by From address as well as envelope sender", async () => {
+    const base = { subject: "s", targets: [] as string[], recipient: "n@vmd1.dev", outcome: "forwarded" as const };
+    await writeLog(env.DB, { ...base, at: "2026-12-15T10:00:00.000Z", sender: "x1@bounce.shop.com", from: "noreply@shop.com" });
+    const res = await api("/api/status?sender=noreply%40shop.com");
+    const body = await res.json<{ senderStats: { delivered: number } }>();
+    expect(body.senderStats.delivered).toBe(1);
+  });
   it("is disabled when no API_TOKEN is configured", async () => {
     const res = await worker.fetch(new Request(`${BASE}/api/status`, { headers: { authorization: "Bearer undefined" } }), { ...env, API_TOKEN: undefined });
     expect(res.status).toBe(401);
