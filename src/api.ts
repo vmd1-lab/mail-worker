@@ -1,5 +1,7 @@
+import { listLogs } from "./activity";
 import { addBlock, isBlocked, removeBlock } from "./blocklist";
 import { checkBearer } from "./auth";
+import { parsePlus } from "./plus";
 import type { Env } from "./types";
 import { withTimeout } from "./util";
 
@@ -36,9 +38,38 @@ export async function handleApi(request: Request, env: Env, path: string): Promi
     if (path === "/api/status" && request.method === "GET") {
       const sender = (url.searchParams.get("sender") ?? "").toLowerCase();
       const recipient = (url.searchParams.get("recipient") ?? "").toLowerCase();
+      const [blocked, killed, countRaw, entries] = await Promise.all([
+        sender ? isBlocked(env.DB, sender) : null,
+        recipient ? withTimeout(env.DB.get(`kill:${recipient}`)).then(Boolean) : false,
+        recipient ? withTimeout(env.DB.get(`count:${recipient}`)) : null,
+        listLogs(env.DB, 1000).catch(() => []),
+      ]);
+      const delivered = (o: string) => o === "forwarded" || o === "fallback";
+      const mine = sender ? entries.filter((l) => l.sender === sender) : [];
+      const plus = recipient ? parsePlus(recipient) : null;
+      const toAlias = recipient ? entries.filter((l) => l.recipient === recipient) : [];
       return json(request, {
-        blocked: sender ? await isBlocked(env.DB, sender) : null,
-        killed: recipient ? !!(await withTimeout(env.DB.get(`kill:${recipient}`))) : false,
+        blocked,
+        killed,
+        // History is limited by the 14-day activity log.
+        senderStats: sender
+          ? {
+              delivered: mine.filter((l) => delivered(l.outcome)).length,
+              rejected: mine.filter((l) => l.outcome === "rejected").length,
+              failed: mine.filter((l) => l.outcome === "failed").length,
+              last: mine[0]?.at ?? null,
+            }
+          : null,
+        aliasStats: recipient
+          ? {
+              uses: parseInt(countRaw ?? "0", 10) || 0,
+              maxUses: plus?.maxUses ?? null,
+              expires: plus?.expiry?.toISOString() ?? null,
+              onlyDomain: plus?.onlyDomain ?? null,
+              messages: toAlias.length,
+              last: toAlias[0]?.at ?? null,
+            }
+          : null,
       });
     }
     if (request.method !== "POST") return json(request, { error: "not found" }, 404);

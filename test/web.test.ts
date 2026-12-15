@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import worker from "../src/index";
+import { writeLog } from "../src/activity";
 import { addBlock } from "../src/blocklist";
 import { clearConfigCache, listVersions, loadConfig } from "../src/store";
 import { makeToken } from "../src/token";
@@ -167,6 +168,25 @@ describe("userscript api", () => {
     await api("/api/revive", { method: "POST", body: JSON.stringify({ recipient: "a@vmd1.dev" }) });
     expect(await env.DB.get("kill:a@vmd1.dev")).toBeNull();
     expect((await api("/api/nothing", { method: "POST", body: "{}" })).status).toBe(404);
+  });
+  it("reports sender history and alias details in /api/status", async () => {
+    const to = "shop+fwd.1009_exp.01012099_max.3_only.amazon.com@vmd1.dev";
+    const base = { subject: "s", targets: [] as string[] };
+    await writeLog(env.DB, { ...base, at: "2026-12-14T10:00:00.000Z", sender: "n@amazon.com", recipient: to, outcome: "forwarded" });
+    await writeLog(env.DB, { ...base, at: "2026-12-15T10:00:00.000Z", sender: "n@amazon.com", recipient: to, outcome: "rejected", reason: "x" });
+    await env.DB.put(`count:${to}`, "2");
+    const res = await api(`/api/status?sender=n%40amazon.com&recipient=${encodeURIComponent(to)}`);
+    const body = await res.json<{
+      senderStats: { delivered: number; rejected: number; failed: number; last: string | null };
+      aliasStats: { uses: number; maxUses: number; expires: string; onlyDomain: string; messages: number };
+    }>();
+    expect(body.senderStats).toMatchObject({ delivered: 1, rejected: 1, failed: 0 });
+    expect(body.senderStats.last).toBeTruthy();
+    expect(body.aliasStats).toMatchObject({ uses: 2, maxUses: 3, onlyDomain: "amazon.com", messages: 2 });
+    expect(body.aliasStats.expires).toBe("2099-01-01T23:59:59.000Z");
+    const none = await (await api("/api/status")).json<{ senderStats: unknown; aliasStats: unknown }>();
+    expect(none.senderStats).toBeNull();
+    expect(none.aliasStats).toBeNull();
   });
   it("is disabled when no API_TOKEN is configured", async () => {
     const res = await worker.fetch(new Request(`${BASE}/api/status`, { headers: { authorization: "Bearer undefined" } }), { ...env, API_TOKEN: undefined });
