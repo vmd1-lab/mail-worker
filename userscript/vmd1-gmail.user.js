@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         vmd1 mail-worker for Gmail
 // @namespace    https://github.com/vmd1/mail-worker
-// @version      1.3.1
+// @version      1.3.2
 // @description  Block sender / block domain / unblock / disable alias buttons on Gmail messages that came through the mail worker.
 // @match        https://mail.google.com/*
 // @grant        GM_xmlhttpRequest
@@ -94,9 +94,9 @@
 .vmd1-sep{width:1px;height:20px;background:rgba(128,128,128,.35);margin:0 2px}
 .vmd1-stats{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font:400 12px/1 Roboto,Arial,sans-serif;opacity:.95}
 .vmd1-stats b{font-weight:500;opacity:.7;margin-right:2px}
-.vmd1-stat{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:rgba(128,128,128,.14)}
-.vmd1-stat.warn{background:rgba(217,48,37,.12);color:#d93025}
-.vmd1-stat.ok{background:rgba(30,142,62,.14);color:#188038}
+.vmd1-stat{display:inline-flex;align-items:center;box-sizing:border-box;height:24px;margin:0;padding:0 10px;position:static;top:auto;vertical-align:middle;line-height:1;user-select:none;border-radius:12px;background:rgba(128,128,128,.14)}
+.vmd1-stat.vmd1-warn{background:rgba(217,48,37,.12);color:#d93025}
+.vmd1-stat.vmd1-ok{background:rgba(30,142,62,.14);color:#188038}
 .vmd1-more{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;cursor:pointer;transition:background .12s}
 .vmd1-more:hover{background:rgba(128,128,128,.14)}
 .vmd1-more:focus-visible{outline:2px solid #1a73e8;outline-offset:2px}
@@ -219,7 +219,7 @@
   const fmtDate = (iso) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
   const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
   function statChip(text, tone, title) {
-    const c = el("span", "vmd1-stat" + (tone ? " " + tone : ""), text);
+    const c = el("span", "vmd1-stat" + (tone ? " vmd1-" + tone : ""), text);
     if (title) c.title = title;
     return c;
   }
