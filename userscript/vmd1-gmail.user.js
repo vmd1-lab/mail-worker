@@ -1,13 +1,14 @@
 // ==UserScript==
 // @name         vmd1 mail-worker for Gmail
 // @namespace    https://github.com/vmd1/mail-worker
-// @version      1.0.0
+// @version      1.0.1
 // @description  Adds Block sender / Block domain / Unblock / Kill alias buttons to open Gmail messages, backed by the mail-worker API.
 // @match        https://mail.google.com/*
 // @grant        GM_xmlhttpRequest
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
+// @connect      cf-mail-forwarder.vmd1.workers.dev
 // @connect      api.vmd1.dev
 // @run-at       document-idle
 // ==/UserScript==
@@ -26,7 +27,7 @@
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   const cfg = () => ({
-    base: GM_getValue("base", "https://api.vmd1.dev/v1/mail").replace(/\/$/, ""),
+    base: GM_getValue("base", "https://cf-mail-forwarder.vmd1.workers.dev/v1/mail").replace(/\/$/, ""),
     token: GM_getValue("token", ""),
     // Only addresses on these domains get the "Kill alias" button.
     domains: GM_getValue("domains", "vmd1.dev").split(",").map((d) => d.trim().toLowerCase()).filter(Boolean),
