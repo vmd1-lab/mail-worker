@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         vmd1 mail-worker for Gmail
 // @namespace    https://github.com/vmd1/mail-worker
-// @version      1.2.3
+// @version      1.3.1
 // @description  Block sender / block domain / unblock / disable alias buttons on Gmail messages that came through the mail worker.
 // @match        https://mail.google.com/*
 // @grant        GM_xmlhttpRequest
@@ -30,7 +30,7 @@
     base: GM_getValue("base", "https://cf-mail-forwarder.vmd1.workers.dev/v1/mail").replace(/\/$/, ""),
     token: GM_getValue("token", ""),
     // Only addresses on these domains get the alias buttons.
-    domains: GM_getValue("domains", "vmd1.dev").split(",").map((d) => d.trim().toLowerCase()).filter(Boolean),
+    domains: GM_getValue("domains", "vmd1.dev,848226.xyz").split(",").map((d) => d.trim().toLowerCase()).filter(Boolean),
   });
 
   GM_registerMenuCommand("mail-worker: set API token", () => {
@@ -97,16 +97,13 @@
 .vmd1-stat{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:rgba(128,128,128,.14)}
 .vmd1-stat.warn{background:rgba(217,48,37,.12);color:#d93025}
 .vmd1-stat.ok{background:rgba(30,142,62,.14);color:#188038}
+.vmd1-more{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;cursor:pointer;transition:background .12s}
+.vmd1-more:hover{background:rgba(128,128,128,.14)}
+.vmd1-more:focus-visible{outline:2px solid #1a73e8;outline-offset:2px}
+.vmd1-more svg{width:20px;height:20px;fill:currentColor}
 .vmd1-toast{position:fixed;left:24px;bottom:24px;z-index:99999;display:flex;align-items:center;gap:10px;max-width:min(480px,calc(100vw - 48px));padding:14px 16px;border-radius:6px;background:#323232;color:#fff;font:400 14px/1.3 Roboto,Arial,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.35);animation:vmd1-pop .15s ease-out}
 .vmd1-toast svg{width:18px;height:18px;fill:#81c995;flex:none}.vmd1-toast.bad svg{fill:#f28b82}
 @keyframes vmd1-pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.vmd1-bar.dark .vmd1-btn.danger{color:#f28b82;border-color:rgba(242,139,130,.5)}
-.vmd1-bar.dark .vmd1-btn.danger:hover{background:rgba(242,139,130,.14)}
-.vmd1-bar.dark .vmd1-confirm{background:rgba(242,139,130,.14);border-color:rgba(242,139,130,.5);color:#f28b82}
-.vmd1-bar.dark .vmd1-yes{background:#f28b82;color:#202124}.vmd1-bar.dark .vmd1-yes:hover{background:#ee675c}
-.vmd1-bar.dark .vmd1-chip{background:rgba(242,139,130,.16);color:#f28b82}
-.vmd1-bar.dark .vmd1-stat.warn{background:rgba(242,139,130,.16);color:#f28b82}
-.vmd1-bar.dark .vmd1-stat.ok{background:rgba(129,201,149,.16);color:#81c995}
 @media (prefers-reduced-motion:reduce){.vmd1-btn,.vmd1-confirm,.vmd1-toast{animation:none;transition:none}}`;
     const s = document.createElement("style");
     s.id = STYLE_ID;
@@ -120,6 +117,7 @@
     block: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9A7.902 7.902 0 0 1 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1A7.902 7.902 0 0 1 20 12c0 4.42-3.58 8-8 8z",
     check: "M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
     close: "M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
+    more: "M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z",
     undo: "M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z",
     domain: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.987 7.987 0 0 1 5.08 16zm2.95-8H5.08a7.987 7.987 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.1-.66-.16-1.32-.16-2s.06-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z",
   };
@@ -217,15 +215,6 @@
     return btn;
   }
 
-  // Gmail's dark theme is its own setting (not prefers-color-scheme), so read the page background.
-  function isDark() {
-    for (const node of [document.body, document.documentElement]) {
-      const m = getComputedStyle(node).backgroundColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/);
-      if (m && (m[4] === undefined || +m[4] > 0.5)) return (0.299 * +m[1] + 0.587 * +m[2] + 0.114 * +m[3]) < 110;
-    }
-    return false;
-  }
-
   // ---- Stats ----------------------------------------------------------------
   const fmtDate = (iso) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
   const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
@@ -281,37 +270,64 @@
   }
 
   let inflight = "";
+  const expanded = new Set(); // messages where the user opened the controls by hand (mail not addressed to the worker)
+
+  // Compact "⋯" bar for mail that did not come through the worker: no API calls until it is opened.
+  function moreBar(host, key) {
+    const bar = el("div", "vmd1-bar");
+    bar.setAttribute("data-vmd1", key + "|more");
+    const b = el("button", "vmd1-more");
+    b.type = "button";
+    b.title = "Show mail worker controls";
+    b.setAttribute("aria-label", "Show mail worker controls");
+    b.append(icon("more"));
+    b.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      expanded.add(key);
+      bar.remove();
+      render();
+    });
+    bar.append(b);
+    host.querySelector("[data-vmd1]")?.remove();
+    host.appendChild(bar);
+  }
+
   async function render() {
     const subject = document.querySelector(SEL.subject);
     const ctx = subject && context();
     const host = subject?.parentElement;
     const existing = host?.querySelector("[data-vmd1]");
-    // Only mail addressed to one of our domains went through the worker. Gmail does not expose
-    // headers to userscripts, so the recipient address is the signal. Skip internal.* self-mail.
-    const viaWorker = ctx?.alias && !ctx.alias.startsWith("internal.");
-    if (!ctx || !host || !viaWorker) return existing?.remove();
+    if (!ctx || !host) return existing?.remove();
+    // Mail addressed to one of our domains went through the worker. Gmail does not expose headers
+    // to userscripts, so the recipient address is the signal. internal.* self-mail is treated as
+    // "not via the worker" here because blocking yourself or disabling those addresses does nothing.
+    const viaWorker = !!ctx.alias && !ctx.alias.startsWith("internal.");
     const key = ctx.sender + "|" + (ctx.alias || "");
-    if ((existing && existing.getAttribute("data-vmd1") === key) || inflight === key) return;
-    inflight = key;
+    const full = viaWorker || expanded.has(key);
+    const state = key + (full ? "|full" : "|more");
+    if ((existing && existing.getAttribute("data-vmd1") === state) || inflight === state) return;
     ensureStyle();
+    if (!full) return moreBar(host, key);
+    inflight = state;
+    const aliasForWorker = viaWorker ? ctx.alias : "";
 
     // Ask the worker what is already blocked so we only offer actions that make sense.
     let status = {};
     try {
-      const q = "?sender=" + encodeURIComponent(ctx.sender) + (ctx.alias ? "&recipient=" + encodeURIComponent(ctx.alias) : "");
+      const q = "?sender=" + encodeURIComponent(ctx.sender) + (aliasForWorker ? "&recipient=" + encodeURIComponent(aliasForWorker) : "");
       status = await call("/api/status" + q, "GET");
     } catch (e) {
       status = { error: e.message };
     }
-    if (inflight !== key) return;
+    if (inflight !== state) return;
     inflight = "";
     // The user may have opened another message while we waited.
     const now = context();
     if (!now || now.sender + "|" + (now.alias || "") !== key) return render();
 
     const bar = el("div", "vmd1-bar");
-    bar.setAttribute("data-vmd1", key);
-    if (isDark()) bar.classList.add("dark");
+    bar.setAttribute("data-vmd1", state);
     bar.setAttribute("role", "toolbar");
     bar.setAttribute("aria-label", "Mail worker actions");
     const refresh = () => {
@@ -347,21 +363,37 @@
       );
     }
 
-    if (ctx.alias && !status.error) {
+    if (aliasForWorker && !status.error) {
       bar.append(el("span", "vmd1-sep"));
       bar.append(
         status.killed
-          ? actionButton({ icon: "undo", label: "Re-enable alias", title: "Accept mail to " + ctx.alias + " again", run: async () => {
-              await call("/api/revive", "POST", { recipient: ctx.alias });
-              return "Re-enabled " + ctx.alias;
+          ? actionButton({ icon: "undo", label: "Re-enable alias", title: "Accept mail to " + aliasForWorker + " again", run: async () => {
+              await call("/api/revive", "POST", { recipient: aliasForWorker });
+              return "Re-enabled " + aliasForWorker;
             } }, refresh)
-          : actionButton({ icon: "block", label: "Disable alias", danger: true, title: "Reject all future mail to " + ctx.alias, ask: "Disable " + ctx.alias + "?", run: async () => {
-              await call("/api/kill", "POST", { recipient: ctx.alias });
-              return "Disabled " + ctx.alias;
+          : actionButton({ icon: "block", label: "Disable alias", danger: true, title: "Reject all future mail to " + aliasForWorker, ask: "Disable " + aliasForWorker + "?", run: async () => {
+              await call("/api/kill", "POST", { recipient: aliasForWorker });
+              return "Disabled " + aliasForWorker;
             } }, refresh),
       );
     }
 
+    if (!viaWorker) {
+      // Opened by hand: offer a way to tuck the controls away again.
+      const hide = el("button", "vmd1-more");
+      hide.type = "button";
+      hide.title = "Hide mail worker controls";
+      hide.setAttribute("aria-label", "Hide mail worker controls");
+      hide.append(icon("close"));
+      hide.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        expanded.delete(key);
+        bar.remove();
+        render();
+      });
+      bar.append(hide);
+    }
     if (!status.error) bar.append(statsRow(status));
     host.querySelector("[data-vmd1]")?.remove();
     host.appendChild(bar);

@@ -37,10 +37,16 @@ or `internal.fwds@` when you want the filter to apply.
 
 ## Gmail userscript
 
-`userscript/vmd1-gmail.user.js` (Tampermonkey) adds **Block sender / Block domain / Unblock / Kill alias / Revive alias** buttons
-under the subject of an open message. It talks to `<base>/api/*` with a bearer token (`API_TOKEN`). After installing, use the
-Tampermonkey menu: *set API token*, and optionally *set base URL* / *set alias domains*. Gmail's DOM is undocumented, so selectors
-may need updating if Google changes it.
+`userscript/vmd1-gmail.user.js` (Tampermonkey) adds **Block sender / Block domain / Unblock / Disable alias / Re-enable alias**
+buttons under the subject of a message, plus sender and alias stats (delivered/rejected counts, uses, expiry, sender restriction).
+Destructive actions use an inline tick/cross confirm instead of browser dialogs.
+
+- Gmail does not expose headers to userscripts, so "came through the worker" means the message was addressed to one of your
+  alias domains (default `vmd1.dev` and `848226.xyz`). Those messages get the full controls.
+- Any other message gets a small **⋯** button that reveals the controls when clicked, and a close button to hide them again.
+  `internal.*` self-mail is treated the same way.
+- It talks to `<base>/api/*` with a bearer token (`API_TOKEN`). After installing, use the Tampermonkey menu: *set API token*, and
+  optionally *set base URL* / *set alias domains*. Gmail's DOM is undocumented, so selectors may need updating if Google changes it.
 
 ## Setup
 
