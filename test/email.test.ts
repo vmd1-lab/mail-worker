@@ -85,15 +85,15 @@ describe("routing", () => {
 });
 
 describe("internal addresses", () => {
-  it("delivers own-sender mail to a plus-tagged inbox, bypassing the blocklist", async () => {
+  it("delivers own-sender mail to the inbox, bypassing the blocklist", async () => {
     await addBlock(env.DB, "me@work.com", "test", "test");
     const m = await run({ from: "me@work.com", to: "internal.cc@vmd1.dev" });
-    expect(m.forward.mock.calls.map((c) => c[0])).toEqual(["me+internal-cc@example.com"]);
+    expect(m.forward.mock.calls.map((c) => c[0])).toEqual(["me@example.com"]);
     expect((m.forward.mock.calls[0]![1] as unknown as Headers).get("x-vmd1-internal")).toBe("cc");
   });
-  it.each(["fwds", "cc", "bcc"])("kind %s maps to its own tag", async (kind) => {
+  it.each(["fwds", "cc", "bcc"])("kind %s is accepted and delivered to the inbox", async (kind) => {
     const m = await run({ from: "ME@work.com", to: `Internal.${kind}@vmd1.dev` });
-    expect(m.forward.mock.calls[0]![0]).toBe(`me+internal-${kind}@example.com`);
+    expect(m.forward.mock.calls[0]![0]).toBe("me@example.com");
   });
   it("rejects senders that are not yours", async () => {
     const m = await run({ from: "stranger@evil.com", to: "internal.fwds@vmd1.dev" });

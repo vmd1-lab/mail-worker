@@ -34,7 +34,7 @@ export interface InternalConfig {
   kinds: string[];
   /** Addresses allowed to use the internal path (lowercase). */
   ownSenders: string[];
-  /** Your inbox. Delivery uses a plus-tag per kind, e.g. you+internal-cc@. */
+  /** Your inbox: internal mail is delivered here as-is. */
   inbox: string;
   /** if-present: reject only when an auth verdict exists and fails. strict: also reject when none. */
   auth: "off" | "if-present" | "strict";

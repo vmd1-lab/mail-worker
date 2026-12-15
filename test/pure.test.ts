@@ -3,7 +3,7 @@ import { buildAlias, parsePlus, senderAllowed } from "../src/plus";
 import { compileMatcher, evaluateRules, validateConfig, DEFAULT_CONFIG } from "../src/rules";
 import { makeToken, verifyToken } from "../src/token";
 import { escapeHtml } from "../src/util";
-import { authVerdict, tagAddress } from "../src/decide";
+import { authVerdict } from "../src/decide";
 import { blockKeys } from "../src/blocklist";
 import type { Rule } from "../src/types";
 
@@ -90,10 +90,6 @@ describe("tokens", () => {
 
 describe("helpers", () => {
   it("escapeHtml", () => expect(escapeHtml(`<a href="x">&'`)).toBe("&lt;a href=&quot;x&quot;&gt;&amp;&#39;"));
-  it("tagAddress", () => {
-    expect(tagAddress("me@gmail.com", "internal-cc")).toBe("me+internal-cc@gmail.com");
-    expect(tagAddress("me+x@gmail.com", "internal-cc")).toBe("me+x@gmail.com");
-  });
   it("authVerdict", () => {
     expect(authVerdict()).toBe("none");
     expect(authVerdict(new Headers({ "authentication-results": "mx; spf=pass; dkim=pass; dmarc=pass" }))).toBe("pass");

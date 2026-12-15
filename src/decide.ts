@@ -34,14 +34,6 @@ export function authVerdict(headers?: Headers): AuthVerdict {
   return /(dmarc|dkim|spf)=pass/.test(v) ? "pass" : "fail";
 }
 
-/** `you@gmail.com` + `internal-cc` -> `you+internal-cc@gmail.com`. Leaves addresses that already have a tag alone. */
-export function tagAddress(address: string, tag: string): string {
-  const at = address.lastIndexOf("@");
-  if (at === -1) return address;
-  const local = address.slice(0, at);
-  return local.includes("+") ? address : `${local}+${tag}${address.slice(at)}`;
-}
-
 /**
  * Pure-ish routing decision. Reads KV (blocklist, kill switch, counters) but never writes,
  * so the admin "rule tester" can call it as a dry run.
@@ -79,7 +71,7 @@ export async function decide(env: Env, cfg: Config, ctx: Ctx): Promise<Decision>
       }
       d.internalKind = kind;
       d.rule = `internal.${kind}`;
-      d.targets = [tagAddress(ic.inbox, `internal-${kind}`)];
+      d.targets = [ic.inbox];
       d.steps.push(`internal.${kind}: own sender (auth: ${verdict}) -> ${d.targets[0]}`);
       return d;
     }

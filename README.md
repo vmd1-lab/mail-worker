@@ -24,13 +24,16 @@ passes, then a built-in empty default, so a bad edit cannot stop delivery.
 ## Internal self-addresses + Gmail
 
 `internal.fwds@`, `internal.cc@`, `internal.bcc@` are accepted only from addresses in the *own senders* list (and, when Email
-Routing supplies an `Authentication-Results` header, only if it does not fail). Mail is delivered to `you+internal-<kind>@gmail.com`.
-Gmail filters cannot match custom headers and a Bcc recipient is never in the headers, so filter on the plus-address:
+Routing supplies an `Authentication-Results` header, only if it does not fail). They skip the blocklist, expiry and use limits
+and are delivered to your inbox as-is, with an `X-VMD1-Internal: <kind>` header.
 
-> Matches: `deliveredto:(you+internal-fwds@gmail.com OR you+internal-cc@gmail.com OR you+internal-bcc@gmail.com)`
+Gmail filters cannot match custom headers, so to mark these important filter on the address in the headers:
+
+> Matches: `to:(internal.fwds@vmd1.dev OR internal.cc@vmd1.dev) OR cc:(internal.fwds@vmd1.dev OR internal.cc@vmd1.dev)`
 > Do this: Never send to Spam, Always mark it as important (and apply a label)
 
-Each plus address must be accepted by your destination address in Email Routing (verified destinations).
+A Bcc recipient never appears in the headers, so a message sent to `internal.bcc@` cannot be matched this way. Use `internal.cc@`
+or `internal.fwds@` when you want the filter to apply.
 
 ## Gmail userscript
 

@@ -169,7 +169,7 @@ ${field("Notify ntfy topics", `<input name="ntfy" value="${h(r?.ntfy.join(", ") 
       const i = cfg.internal;
       return {
         title: "Internal addresses",
-        lead: `Mail to <code>${h(i.prefix)}.&lt;kind&gt;@</code> skips the blocklist, expiry and limits, and lands in your inbox as <code>${h(i.inbox.split("@")[0] ?? "")}+internal-&lt;kind&gt;@…</code>. Match that address in a Gmail filter to mark it important. Only the senders listed here can use it.`,
+        lead: `Mail to <code>${h(i.prefix)}.&lt;kind&gt;@</code> skips the blocklist, expiry and limits, and goes straight to your inbox. Messages carry an <code>X-VMD1-Internal</code> header, but Gmail filters cannot match custom headers, so filter on the internal address in To or Cc. Only the senders listed here can use it.`,
         body: `<div class="panel">${f(
           "internal/save",
           `<div class="fields"><div class="checks">${check("enabled", "Internal addresses are on", i.enabled)}</div>
