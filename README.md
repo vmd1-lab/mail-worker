@@ -62,7 +62,7 @@ cp .dev.vars.example .dev.vars     # local secrets for `npm run dev`
    `DEFAULT_EMAIL`, `LAST_RESORT_EMAIL`. **Never commit these.**
 3. Add the route (`api.vmd1.dev/v1/mail*`) in `wrangler.jsonc`, deploy, log in to the admin UI and import your rules
    (see `rules.example.json`).
-4. CI deploys on push to `main` using repo secrets `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit) and `CLOUDFLARE_ACCOUNT_ID`.
+4. Cloudflare Workers Builds deploys on push to `main` (connect the repo under the Worker's Settings, Builds). GitHub Actions only runs checks.
 
 ### Moving from the single-file worker
 
@@ -73,7 +73,7 @@ cp .dev.vars.example .dev.vars     # local secrets for `npm run dev`
 
 ## Development
 
-`npm test` runs Vitest inside the Workers runtime (Miniflare KV). CI runs typecheck, lint, tests with a coverage gate, a Wrangler
-dry-run bundle, and gitleaks.
+`npm test` runs Vitest inside the Workers runtime (Miniflare KV). CI runs typecheck, lint, tests with a coverage gate and a Wrangler
+dry-run bundle.
 
 MIT licensed.
