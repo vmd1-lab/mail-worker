@@ -73,7 +73,7 @@ cp .dev.vars.example .dev.vars     # local secrets for `npm run dev`
 
 ## Development
 
-`npm test` runs Vitest inside the Workers runtime (Miniflare KV). CI runs typecheck, lint, tests with a coverage gate, a Wrangler
-dry-run bundle, and gitleaks.
+`npm test` runs Vitest inside the Workers runtime (Miniflare KV). CI runs typecheck, lint, tests with a coverage gate and a Wrangler
+dry-run bundle.
 
 MIT licensed.
